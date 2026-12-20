@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#a67c52">
+  <meta name="robots" content="noindex,nofollow">
+  <title>Admin Portal</title>
+  <link rel="icon" type="image/png" href="../assets/img/icon-192.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="admin.css?v=3">
+</head>
+<body>
+  <!-- ===== Login ===== -->
+  <main class="login" id="view-login" hidden>
+    <form class="card login__card" id="login-form" autocomplete="on">
+      <img class="login__logo" data-portal-logo src="../assets/img/logo.png" alt="">
+      <h1>Admin Portal</h1>
+      <p class="muted">Masuk untuk mengelola tampilan halaman depan portal.</p>
+      <label class="field">
+        <span>Username</span>
+        <input type="text" id="login-user" name="username" autocomplete="username" required autofocus>
+      </label>
+      <label class="field">
+        <span>Kata sandi</span>
+        <input type="password" id="login-pass" name="password" autocomplete="current-password" required>
+      </label>
+      <p class="form-msg" id="login-msg" role="alert" hidden></p>
+      <button class="btn btn--primary btn--block" type="submit" id="login-btn">Masuk</button>
+      <a class="back" href="../">&larr; Kembali ke portal</a>
+    </form>
+  </main>
+
+  <!-- ===== Dasbor ===== -->
+  <div class="shell" id="view-app" hidden>
+    <aside class="side">
+      <a class="side__brand" href="../">
+        <img data-portal-logo src="../assets/img/logo.png" alt="" width="36" height="36">
+        <span><strong>Admin Portal</strong><small id="who">admin</small></span>
+      </a>
+      <nav class="side__nav" aria-label="Menu admin">
+        <a href="#pengaturan" class="side__link is-active" id="nav-pengaturan">
+          <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+          Pengaturan Portal
+        </a>
+        <button type="button" class="side__link side__link--btn" id="btn-logout">
+          <svg viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+          Keluar
+        </button>
+      </nav>
+    </aside>
+
+    <main class="content">
+      <header class="content__head">
+        <div>
+          <h1>Pengaturan Portal</h1>
+          <p class="muted">Atur aplikasi dan tautan tambahan di halaman depan portal, di luar aplikasi single login.</p>
+          <p class="muted small">Berlaku untuk portal: <b id="site-name">-</b></p>
+        </div>
+        <a class="btn btn--ghost" href="../" target="_blank" rel="noopener">Lihat portal</a>
+      </header>
+
+      <div class="tabs" role="tablist">
+        <button class="tab is-active" role="tab" id="tab-apps" data-tab="apps" aria-selected="true">Aplikasi &amp; Tautan</button>
+        <button class="tab" role="tab" id="tab-akun" data-tab="akun" aria-selected="false">Akun Saya</button>
+        <button class="tab" role="tab" id="tab-admins" data-tab="admins" aria-selected="false" hidden>Kelola Admin</button>
+        <button class="tab" role="tab" id="tab-update" data-tab="update" aria-selected="false" hidden>Update Aplikasi</button>
+      </div>
+
+      <!-- Tab: aplikasi & tautan -->
+      <section class="panel" id="panel-apps">
+        <div class="card">
+          <div class="card__head">
+            <div>
+              <h2>Aplikasi Single Login</h2>
+              <p class="muted">Centang aplikasi yang dilanggan sekolah/madrasah ini. Lingkaran aplikasi di halaman depan tetap tampil; aplikasi yang tidak dicentang tidak dapat dibuka lewat single login dan pengguna mendapat pemberitahuan.</p>
+            </div>
+          </div>
+          <div class="sso-list" id="sso-list"></div>
+          <div class="card__foot">
+            <p class="form-msg" id="sso-msg" role="status" hidden></p>
+            <p class="muted small" id="sso-locked" hidden>Hanya Superadmin yang dapat mengubah langganan aplikasi.</p>
+            <button class="btn btn--primary" type="button" id="btn-save-sso" disabled>Simpan Langganan</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card__head">
+            <div>
+              <h2>Daftar Aplikasi &amp; Tautan</h2>
+              <p class="muted">Pilih tampil di <b>halaman utama</b> (tombol di bawah lingkaran) atau lewat menu <b>&ldquo;<span id="label-preview">Aplikasi Lain</span>&rdquo;</b>. Maksimal 3 tautan tampil di halaman utama; selebihnya otomatis masuk menu.</p>
+            </div>
+            <button class="btn btn--primary" type="button" id="btn-add">+ Tambah</button>
+          </div>
+
+          <ul class="apps" id="apps-list" aria-live="polite"></ul>
+          <p class="empty" id="apps-empty" hidden>Belum ada tautan tambahan. Klik <b>+ Tambah</b> untuk membuat.</p>
+
+          <div class="menu-label">
+            <label class="field">
+              <span>Nama menu pengelompokan</span>
+              <input type="text" id="menu-label" maxlength="30" placeholder="Aplikasi Lain">
+            </label>
+            <p class="muted small">Teks tombol yang membuka daftar tautan bertipe &ldquo;lewat menu&rdquo;.</p>
+          </div>
+          <div class="card__foot">
+            <p class="form-msg" id="apps-msg" role="status" hidden></p>
+            <button class="btn btn--primary" type="button" id="btn-save-apps" disabled>Simpan Perubahan</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Tab: kelola admin (Superadmin) -->
+      <section class="panel" id="panel-admins" hidden>
+        <div class="card">
+          <div class="card__head">
+            <div>
+              <h2>Kelola Admin</h2>
+              <p class="muted">Tambah akun admin untuk portal sekolah ini. Admin hanya dapat mengatur aplikasi &amp; tautan portal sekolahnya, tidak dapat mengelola akun lain. Superadmin berlaku di semua sekolah.</p>
+            </div>
+          </div>
+          <ul class="apps" id="admins-list" aria-live="polite"></ul>
+          <form class="add-admin" id="admin-form" autocomplete="off">
+            <h3>Tambah Admin Baru</h3>
+            <div class="row2">
+              <label class="field"><span>Username</span><input type="text" id="na-user" maxlength="30" autocomplete="off" required placeholder="mis. operator1"></label>
+              <label class="field"><span>Kata sandi</span><input type="password" id="na-pass" minlength="8" autocomplete="new-password" required placeholder="Minimal 8 karakter"></label>
+            </div>
+            <p class="form-msg" id="admin-msg" role="status" hidden></p>
+            <button class="btn btn--primary" type="submit">+ Tambah Admin</button>
+          </form>
+        </div>
+      </section>
+
+      <!-- Tab: update aplikasi (Superadmin) -->
+      <section class="panel" id="panel-update" hidden>
+        <div class="card">
+          <div class="card__head">
+            <div>
+              <h2>Update Aplikasi</h2>
+              <p class="muted">Perbarui kode Portal dari GitHub. Pengaturan, tautan, dan akun admin tidak terhapus karena tersimpan di folder <code>data/</code>.</p>
+            </div>
+          </div>
+          <dl class="upd" id="upd-info">
+            <div><dt>Versi</dt><dd id="upd-version">-</dd></div>
+            <div><dt>Branch</dt><dd id="upd-branch">-</dd></div>
+            <div><dt>Commit</dt><dd id="upd-commit">-</dd></div>
+            <div><dt>Tanggal commit</dt><dd id="upd-date">-</dd></div>
+            <div class="upd__wide"><dt>Repository</dt><dd id="upd-remote">-</dd></div>
+          </dl>
+          <p class="form-msg" id="upd-msg" role="status" hidden></p>
+          <pre class="upd__log" id="upd-log" hidden></pre>
+          <div class="card__foot">
+            <button class="btn btn--ghost" type="button" id="btn-upd-check">Periksa Update</button>
+            <button class="btn btn--primary" type="button" id="btn-upd-pull" disabled>Update Sekarang</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Tab: akun -->
+      <section class="panel" id="panel-akun" hidden>
+        <form class="card card--narrow" id="pw-form" autocomplete="off">
+          <h2>Ganti Kata Sandi</h2>
+          <label class="field"><span>Kata sandi saat ini</span><input type="password" id="pw-cur" autocomplete="current-password" required></label>
+          <label class="field"><span>Username baru <em>(opsional)</em></span><input type="text" id="pw-user" autocomplete="off" maxlength="30" placeholder="Biarkan kosong untuk tetap"></label>
+          <label class="field"><span>Kata sandi baru</span><input type="password" id="pw-new" autocomplete="new-password" minlength="8" required></label>
+          <label class="field"><span>Ulangi kata sandi baru</span><input type="password" id="pw-new2" autocomplete="new-password" minlength="8" required></label>
+          <p class="form-msg" id="pw-msg" role="status" hidden></p>
+          <button class="btn btn--primary" type="submit">Simpan Kata Sandi</button>
+        </form>
+      </section>
+    </main>
+  </div>
+
+  <!-- ===== Dialog tambah/ubah ===== -->
+  <dialog class="dlg" id="app-dialog">
+    <form method="dialog" class="dlg__form" id="app-form" autocomplete="off">
+      <h2 id="dlg-title">Tambah Aplikasi</h2>
+      <label class="field">
+        <span>Nama aplikasi</span>
+        <input type="text" id="f-nama" maxlength="60" required placeholder="mis. Absensi Guru">
+      </label>
+      <label class="field">
+        <span>Link (URL)</span>
+        <input type="url" id="f-url" maxlength="500" required placeholder="https://contoh.sch.id/aplikasi">
+      </label>
+      <label class="field">
+        <span>Deskripsi singkat <em>(opsional, tampil di menu)</em></span>
+        <input type="text" id="f-desc" maxlength="80" placeholder="mis. Presensi harian guru">
+      </label>
+      <div class="row2">
+        <label class="field">
+          <span>Ikon</span>
+          <select id="f-ikon"></select>
+        </label>
+        <label class="field">
+          <span>Tampilan</span>
+          <select id="f-tampil">
+            <option value="utama">Di halaman utama</option>
+            <option value="menu">Lewat menu &ldquo;Aplikasi Lain&rdquo;</option>
+            <option value="nonaktif">Sembunyikan</option>
+          </select>
+        </label>
+      </div>
+      <label class="check"><input type="checkbox" id="f-tab" checked> Buka di tab baru</label>
+      <p class="form-msg" id="dlg-msg" role="alert" hidden></p>
+      <div class="dlg__actions">
+        <button class="btn btn--ghost" type="button" id="dlg-cancel">Batal</button>
+        <button class="btn btn--primary" type="submit" id="dlg-ok">Simpan</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog class="dlg" id="reset-dialog">
+    <form method="dialog" class="dlg__form" id="reset-form" autocomplete="off">
+      <h2>Atur Ulang Kata Sandi</h2>
+      <p class="muted" id="reset-who"></p>
+      <label class="field"><span>Kata sandi baru</span><input type="password" id="rs-pass" minlength="8" autocomplete="new-password" required></label>
+      <p class="form-msg" id="reset-msg" role="alert" hidden></p>
+      <div class="dlg__actions">
+        <button class="btn btn--ghost" type="button" id="reset-cancel">Batal</button>
+        <button class="btn btn--primary" type="submit">Simpan</button>
+      </div>
+    </form>
+  </dialog>
+
+  <div class="toast" id="toast" role="status" hidden></div>
+
+  <script src="../assets/js/icons.js"></script>
+  <script src="admin.js?v=3"></script>
+</body>
+</html>

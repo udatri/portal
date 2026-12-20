@@ -1,0 +1,3 @@
+# Data runtime (akun admin, tautan, langganan per sekolah, token) — jangan di-commit
+data/*
+!data/.htaccess

@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#a67c52">
+  <meta name="description" content="Portal Satu Login: Data Siswa, ManisQu, Mansageka, dan Komite dalam sekali masuk.">
+  <title>Portal Satu Login</title>
+  <link rel="icon" type="image/png" href="assets/img/icon-192.png">
+  <link rel="apple-touch-icon" href="assets/img/icon-192.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/css/portal.css?v=3">
+</head>
+<body>
+  <canvas id="bg-net" aria-hidden="true"></canvas>
+  <div class="bg-pattern" aria-hidden="true"></div>
+  <div class="bg-glow bg-glow--a" aria-hidden="true"></div>
+  <div class="bg-glow bg-glow--b" aria-hidden="true"></div>
+
+  <header class="topbar">
+    <a class="brand" href="./">
+      <img data-portal-logo src="assets/img/logo.png" alt="" width="40" height="40">
+      <span>
+        <strong data-sekolah data-lembaga="Portal {L}">Portal Sekolah</strong>
+        <small>Portal Satu Login</small>
+      </span>
+    </a>
+    <div class="topbar__right">
+      <div class="clock" aria-live="off">
+        <span class="clock__time" id="clock-time">--:--</span>
+        <span class="clock__date" id="clock-date">&nbsp;</span>
+      </div>
+      <div class="user-chip" id="user-chip" hidden>
+        <span class="user-chip__avatar" id="user-avatar">?</span>
+        <span class="user-chip__text">
+          <strong id="user-name"></strong>
+          <small id="user-role"></small>
+        </span>
+      </div>
+    </div>
+  </header>
+
+  <main class="main">
+    <section class="hero">
+      <p class="hero__greet" id="greet">Assalamu&rsquo;alaikum</p>
+      <h1 class="hero__title">Satu Pintu, <span>Semua Layanan</span></h1>
+      <p class="hero__sub" id="hero-sub">Masuk sekali, lalu buka Data Siswa, ManisQu, Mansageka, dan Komite tanpa login ulang.</p>
+    </section>
+
+    <section class="orbit" id="orbit" aria-label="Daftar aplikasi">
+      <svg class="orbit__lines" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+        <line x1="50" y1="48" x2="50" y2="12"></line>
+        <line x1="50" y1="48" x2="15" y2="38"></line>
+        <line x1="50" y1="48" x2="85" y2="38"></line>
+        <line x1="50" y1="48" x2="25" y2="78"></line>
+        <line x1="50" y1="48" x2="75" y2="78"></line>
+      </svg>
+
+      <div class="core" aria-hidden="true">
+        <span class="core__ring core__ring--1"></span>
+        <span class="core__ring core__ring--2"></span>
+        <span class="core__pulse"></span>
+        <div class="core__disc">
+          <img data-portal-logo src="assets/img/logo.png" alt="">
+        </div>
+      </div>
+
+      <a class="node node--auth" id="node-auth" style="--x:50%;--y:calc(var(--node-size) / 2)" href="#" data-app="login">
+        <span class="node__icon" id="auth-icon">
+          <svg viewBox="0 0 24 24"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/><polyline points="10 17 15 12 10 7"/><line x1="15" y1="12" x2="3" y2="12"/></svg>
+        </span>
+        <span class="node__label" id="auth-label">Login</span>
+        <span class="node__desc" id="auth-desc">Masuk <br>sekali</span>
+      </a>
+
+      <a class="node node--datasiswa" style="--x:15%;--y:calc(var(--stage-h) * .4)" href="#" data-app="datasiswa">
+        <span class="node__icon">
+          <svg viewBox="0 0 24 24"><path d="M22 10 12 5 2 10l10 5 10-5Z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/><path d="M22 10v6"/></svg>
+        </span>
+        <span class="node__label">Data Siswa</span>
+        <span class="node__desc">Administrasi <br>&amp; data</span>
+      </a>
+
+      <a class="node node--manisqu" style="--x:85%;--y:calc(var(--stage-h) * .4)" href="#" data-app="manisqu">
+        <span class="node__icon">
+          <svg viewBox="0 0 24 24"><rect x="8" y="2" width="8" height="4" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><path d="m9 14 2 2 4-4"/></svg>
+        </span>
+        <span class="node__label">ManisQu</span>
+        <span class="node__desc">Kuis &amp; ujian <br>online</span>
+      </a>
+
+      <a class="node node--mansageka" style="--x:25%;--y:calc(100% - var(--node-size) / 2)" href="#" data-app="mansageka">
+        <span class="node__icon">
+          <svg viewBox="0 0 24 24"><path d="M2 4h6a4 4 0 0 1 4 4v13a3 3 0 0 0-3-3H2z"/><path d="M22 4h-6a4 4 0 0 0-4 4v13a3 3 0 0 1 3-3h7z"/></svg>
+        </span>
+        <span class="node__label">Mansageka</span>
+        <span class="node__desc">Perpustakaan <br>digital</span>
+      </a>
+
+      <a class="node node--komite" style="--x:75%;--y:calc(100% - var(--node-size) / 2)" href="#" data-app="komite">
+        <span class="node__icon">
+          <svg viewBox="0 0 24 24"><path d="M19 7V5a2 2 0 0 0-2-2H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2"/><path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4"/></svg>
+        </span>
+        <span class="node__label">Komite</span>
+        <span class="node__desc" data-lembaga="Keuangan <br>{l}">Keuangan <br>sekolah</span>
+      </a>
+
+    </section>
+
+      <nav class="quick" id="quick" aria-label="Tautan publik">
+        <a class="pill" id="link-materi" href="#">
+          <span class="pill__icon"><svg viewBox="0 0 24 24"><polygon points="6 3 20 12 6 21 6 3"/></svg></span>
+          Materi Publik
+        </a>
+        <a class="pill" id="link-alumni" href="#">
+          <span class="pill__icon"><svg viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg></span>
+          Alumni
+        </a>
+        <div class="more" id="more" hidden>
+          <button type="button" class="pill" id="more-btn" aria-haspopup="true" aria-expanded="false" aria-controls="more-sheet">
+            <span class="pill__icon"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/></svg></span>
+            <span id="more-label">Aplikasi Lain</span>
+          </button>
+        </div>
+      </nav>
+  </main>
+
+  <footer class="footer">
+    &copy; <span id="year"></span> <span data-sekolah data-lembaga="Portal {L}">Portal Sekolah</span> &middot; Satu akun untuk semua aplikasi
+  </footer>
+
+  <div class="sheet" id="more-sheet" hidden>
+    <div class="sheet__backdrop" id="more-backdrop"></div>
+    <div class="sheet__card" role="dialog" aria-modal="true" aria-labelledby="more-title">
+      <div class="sheet__head">
+        <h2 id="more-title">Aplikasi Lain</h2>
+        <button type="button" class="sheet__close" id="more-close" aria-label="Tutup">
+          <svg viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+      <div class="sheet__list" id="more-panel" role="menu"></div>
+    </div>
+  </div>
+
+  <div class="overlay" id="overlay" hidden>
+    <div class="overlay__card">
+      <span class="spinner" aria-hidden="true"></span>
+      <p id="overlay-text">Membuka aplikasi&hellip;</p>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" role="status" hidden></div>
+
+  <script src="assets/js/config.js?v=3"></script>
+  <script src="assets/js/icons.js?v=3"></script>
+  <script src="assets/js/portal.js?v=5"></script>
+</body>
+</html>
