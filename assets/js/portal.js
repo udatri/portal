@@ -4,7 +4,7 @@
   var cfg = window.PORTAL_CONFIG || {};
   var APPS = {
     manisqu: 'ManisQu',
-    mansageka: 'Mansageka',
+    mansageka: 'Perpustakaan',
     komite: 'Komite'
   };
   var INTENT_KEY = 'portal.intent';

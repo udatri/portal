@@ -23,7 +23,7 @@ const PORTAL_TAMPIL = ['utama', 'menu', 'nonaktif'];
 const PORTAL_SSO_APPS = [
     'datasiswa' => ['label' => 'Data Siswa', 'desc' => 'Administrasi & data (pusat login)', 'utama' => true],
     'manisqu' => ['label' => 'ManisQu', 'desc' => 'Kuis & ujian online'],
-    'mansageka' => ['label' => 'Mansageka', 'desc' => 'Perpustakaan digital'],
+    'mansageka' => ['label' => 'Perpustakaan', 'desc' => 'Katalog & peminjaman buku'],
     'komite' => ['label' => 'Komite', 'desc' => 'Keuangan sekolah'],
 ];
 
