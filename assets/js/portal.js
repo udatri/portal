@@ -267,10 +267,13 @@
   function setAvatar(nama, foto) {
     var av = $('user-avatar');
     av.classList.remove('has-photo');
+    av.style.overflow = 'hidden';
     av.textContent = (nama.match(/\b\p{L}/gu) || ['?']).slice(0, 2).join('').toUpperCase();
     if (!foto) return;
     var img = new Image();
     img.alt = '';
+    // Gaya langsung (tidak bergantung cache CSS): foto kecil memenuhi lingkaran, kepala tetap di dalam bingkai.
+    img.style.cssText = 'width:100%;height:100%;display:block;object-fit:cover;object-position:center 12%;border-radius:50%;';
     img.onload = function () {
       av.textContent = '';
       av.appendChild(img);
