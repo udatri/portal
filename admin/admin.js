@@ -5,7 +5,7 @@
   var ICONS = window.PortalIcons || {};
   var LABELS = window.PortalIconLabels || {};
   var csrf = '';
-  var state = { apps: [], menuLabel: 'Aplikasi Lain', dirty: false, role: '', username: '', ssoApps: {}, ssoAktif: {}, ssoUrl: {}, ssoCustom: [] };
+  var state = { apps: [], menuLabel: 'Aplikasi Lain', dirty: false, role: '', username: '', ssoApps: {}, ssoAktif: {}, ssoUrl: {}, ssoTampil: {}, ssoCustom: [] };
   var editingIndex = -1;
 
   function $(id) { return document.getElementById(id); }
@@ -110,6 +110,7 @@
       state.ssoApps = j.sso_apps || {};
       state.ssoAktif = j.sso_aktif || {};
       state.ssoUrl = j.sso_url || {};
+      state.ssoTampil = j.sso_tampil || {};
       state.ssoCustom = j.sso_custom || [];
       fillIconSelect();
       renderSso();
@@ -121,7 +122,7 @@
   }
 
   /* ---------- Aplikasi single login (langganan) ---------- */
-  var SSO_ICONS = { manisqu: 'file', mansageka: 'book', komite: 'chart' };
+  var SSO_ICONS = { datasiswa: 'users', manisqu: 'file', mansageka: 'book', komite: 'chart' };
 
   var editingSso = -1;
 
@@ -173,20 +174,64 @@
 
     Object.keys(state.ssoApps).forEach(function (key) {
       var info = state.ssoApps[key] || {};
+      var utama = !!info.utama;
+      var shown = state.ssoTampil[key] !== false;
       var r = ssoRow({
         name: info.label || key, desc: info.desc, icon: SSO_ICONS[key] || 'link',
-        on: state.ssoAktif[key] !== false, locked: locked,
+        on: utama || state.ssoAktif[key] !== false, locked: locked || utama || !shown,
         onToggle: function (v) { state.ssoAktif[key] = v; }
       });
-      var inp = document.createElement('input');
-      inp.type = 'text';
-      inp.maxLength = 300;
-      inp.value = state.ssoUrl[key] || '';
-      inp.disabled = locked;
-      inp.placeholder = 'Alamat: link atau folder (kosong = bawaan)';
-      inp.setAttribute('aria-label', 'Alamat ' + (info.label || key));
-      inp.addEventListener('input', function () { state.ssoUrl[key] = inp.value.trim(); ssoDirty(); });
-      r.text.appendChild(inp);
+      if (utama) {
+        var badge = document.createElement('span');
+        badge.className = 'sso-badge';
+        badge.textContent = 'Utama';
+        r.text.querySelector('.app__name').appendChild(badge);
+        var note = document.createElement('small');
+        note.textContent = 'Pusat login semua aplikasi. Alamatnya dideteksi otomatis dari host ini.';
+        r.text.appendChild(note);
+      } else if (shown) {
+        var inp = document.createElement('input');
+        inp.type = 'text';
+        inp.maxLength = 300;
+        inp.value = state.ssoUrl[key] || '';
+        inp.disabled = locked;
+        inp.placeholder = 'Alamat: link atau folder (kosong = bawaan)';
+        inp.setAttribute('aria-label', 'Alamat ' + (info.label || key));
+        inp.addEventListener('input', function () { state.ssoUrl[key] = inp.value.trim(); ssoDirty(); });
+        r.text.appendChild(inp);
+      }
+      if (!shown) {
+        r.row.classList.add('is-off');
+        var hid = document.createElement('small');
+        hid.textContent = 'Tidak ditampilkan di halaman depan.';
+        r.text.appendChild(hid);
+      }
+      if (!locked) {
+        var act = document.createElement('div');
+        act.className = 'app__actions';
+        if (shown) {
+          var rm = iconBtn('del', 'Hapus dari tampilan', 'M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6', false, function () {
+            if (!confirm('Hapus "' + (info.label || key) + '" dari halaman depan portal sekolah ini? Bisa ditampilkan lagi kapan saja.')) return;
+            state.ssoTampil[key] = false;
+            ssoDirty();
+            renderSso();
+          });
+          rm.classList.add('icon-btn--danger');
+          act.appendChild(rm);
+        } else {
+          var back = document.createElement('button');
+          back.type = 'button';
+          back.className = 'btn btn--ghost';
+          back.textContent = 'Tampilkan';
+          back.addEventListener('click', function () {
+            state.ssoTampil[key] = true;
+            ssoDirty();
+            renderSso();
+          });
+          act.appendChild(back);
+        }
+        r.row.appendChild(act);
+      }
       box.appendChild(r.row);
     });
 
@@ -288,10 +333,11 @@
   $('btn-save-sso').addEventListener('click', function () {
     var btn = $('btn-save-sso');
     btn.disabled = true;
-    api('save_sso', { body: { sso_aktif: state.ssoAktif, sso_url: state.ssoUrl, sso_custom: state.ssoCustom } })
+    api('save_sso', { body: { sso_aktif: state.ssoAktif, sso_url: state.ssoUrl, sso_tampil: state.ssoTampil, sso_custom: state.ssoCustom } })
       .then(function (j) {
         state.ssoAktif = j.sso_aktif || state.ssoAktif;
         state.ssoUrl = j.sso_url || state.ssoUrl;
+        state.ssoTampil = j.sso_tampil || state.ssoTampil;
         state.ssoCustom = j.sso_custom || state.ssoCustom;
         renderSso();
         msg($('sso-msg'), 'Tersimpan. Berlaku untuk single login sekolah ini.', true);

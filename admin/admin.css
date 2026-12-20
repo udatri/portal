@@ -196,6 +196,7 @@ code { font-size: .92em; background: var(--cream-2); padding: 1px 6px; border-ra
 .sso-item small { display: block; font-size: 12.5px; color: var(--muted); }
 .sso-item input[type=text] { margin-top: 8px; padding: 8px 10px; font-size: 13px; max-width: 460px; }
 .sso-item .app__url { margin-top: 4px; }
+.sso-badge { display: inline-block; margin-left: 8px; padding: 1px 8px; border-radius: 999px; background: var(--brand); color: #fff; font-size: 11px; font-weight: 600; vertical-align: middle; }
 .sso-item .app__url code { user-select: all; }
 @media (max-width: 560px) { .sso-item { grid-template-columns: auto 44px 1fr; } .sso-item .app__actions { grid-column: 1 / -1; justify-content: flex-end; } }
 .menu-label { margin-top: 20px; padding-top: 18px; border-top: 1px solid var(--line); max-width: 360px; }

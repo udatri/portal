@@ -21,6 +21,7 @@ const PORTAL_ICONS = ['link', 'globe', 'book', 'file', 'calendar', 'users', 'mai
 const PORTAL_TAMPIL = ['utama', 'menu', 'nonaktif'];
 /** Aplikasi single login; yang tidak dicentang tidak dapat dibuka lewat SSO di sekolah ini. */
 const PORTAL_SSO_APPS = [
+    'datasiswa' => ['label' => 'Data Siswa', 'desc' => 'Administrasi & data (pusat login)', 'utama' => true],
     'manisqu' => ['label' => 'ManisQu', 'desc' => 'Kuis & ujian online'],
     'mansageka' => ['label' => 'Mansageka', 'desc' => 'Perpustakaan digital'],
     'komite' => ['label' => 'Komite', 'desc' => 'Keuangan sekolah'],
@@ -44,6 +45,7 @@ function portal_defaults(): array
         'apps' => [],
         'sso_aktif' => array_fill_keys(array_keys(PORTAL_SSO_APPS), true),
         'sso_url' => array_fill_keys(array_keys(PORTAL_SSO_APPS), ''),
+        'sso_tampil' => array_fill_keys(array_keys(PORTAL_SSO_APPS), true),
         'sso_custom' => [],
     ];
 }
@@ -81,7 +83,8 @@ function portal_clean_sso_url(mixed $map): array
     $map = is_array($map) ? $map : [];
     $out = [];
     foreach (PORTAL_SSO_APPS as $key => $info) {
-        $out[$key] = portal_clean_address($map[$key] ?? '', $info['label']);
+        // Data Siswa = pusat login; lokasinya dideteksi otomatis (api/hub.php), tidak diisi manual.
+        $out[$key] = !empty($info['utama']) ? '' : portal_clean_address($map[$key] ?? '', $info['label']);
     }
 
     return $out;
@@ -155,6 +158,18 @@ function portal_clean_sso_custom(mixed $list): array
 
 /** @return array<string,bool> semua aplikasi SSO, bawaan aktif */
 function portal_clean_sso_aktif(mixed $map): array
+{
+    $map = is_array($map) ? $map : [];
+    $out = [];
+    foreach (PORTAL_SSO_APPS as $key => $info) {
+        // Data Siswa adalah hub login: selalu aktif.
+        $out[$key] = !empty($info['utama']) || !array_key_exists($key, $map) || (bool) $map[$key];
+    }
+    return $out;
+}
+
+/** @return array<string,bool> aplikasi bawaan yang tampil di halaman depan (false = dihapus dari tampilan) */
+function portal_clean_sso_tampil(mixed $map): array
 {
     $map = is_array($map) ? $map : [];
     $out = [];
@@ -247,6 +262,7 @@ function portal_load(): array
     $out['apps'] = array_values(array_filter((array) ($site['apps'] ?? []), 'is_array'));
     $out['sso_aktif'] = portal_clean_sso_aktif($site['sso_aktif'] ?? null);
     $out['sso_url'] = array_map(static fn ($v) => is_string($v) ? $v : '', array_merge($def['sso_url'], array_intersect_key((array) ($site['sso_url'] ?? []), $def['sso_url'])));
+    $out['sso_tampil'] = portal_clean_sso_tampil($site['sso_tampil'] ?? null);
     $out['sso_custom'] = array_values(array_filter((array) ($site['sso_custom'] ?? []), 'is_array'));
 
     return $out;
@@ -269,6 +285,7 @@ function portal_save(array $data): void
         'apps' => $data['apps'],
         'sso_aktif' => portal_clean_sso_aktif($data['sso_aktif'] ?? null),
         'sso_url' => $data['sso_url'] ?? portal_defaults()['sso_url'],
+        'sso_tampil' => portal_clean_sso_tampil($data['sso_tampil'] ?? null),
         'sso_custom' => $data['sso_custom'] ?? [],
     ]);
 }

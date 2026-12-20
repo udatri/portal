@@ -79,6 +79,7 @@ if ($action === 'settings') {
         'sso_apps' => PORTAL_SSO_APPS,
         'sso_aktif' => $data['sso_aktif'],
         'sso_url' => $data['sso_url'],
+        'sso_tampil' => $data['sso_tampil'],
         'sso_custom' => $data['sso_custom'],
         'max_sso_custom' => PORTAL_MAX_SSO_CUSTOM,
         'icons' => PORTAL_ICONS,
@@ -126,12 +127,14 @@ if ($action === 'save_sso') {
     $data = portal_load();
     $data['sso_aktif'] = portal_clean_sso_aktif($in['sso_aktif'] ?? []);
     $data['sso_url'] = portal_clean_sso_url($in['sso_url'] ?? []);
+    $data['sso_tampil'] = portal_clean_sso_tampil($in['sso_tampil'] ?? []);
     $data['sso_custom'] = portal_clean_sso_custom($in['sso_custom'] ?? []);
     portal_save($data);
     portal_json([
         'success' => true,
         'sso_aktif' => $data['sso_aktif'],
         'sso_url' => $data['sso_url'],
+        'sso_tampil' => $data['sso_tampil'],
         'sso_custom' => $data['sso_custom'],
     ]);
 }

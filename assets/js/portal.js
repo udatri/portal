@@ -154,6 +154,14 @@
      Lingkarannya tetap tampil; saat diklik hanya muncul pemberitahuan. */
   var lastLinks = null;
   var ssoOff = {};
+  /* Aplikasi bawaan yang dihapus dari tampilan (Admin Portal): lingkarannya disembunyikan. */
+  function applySsoTampil(map) {
+    if (!map) return;
+    document.querySelectorAll('.node[data-app]').forEach(function (n) {
+      var k = n.getAttribute('data-app');
+      if (k !== 'login' && k in map) n.hidden = map[k] === false;
+    });
+  }
   function applySsoAktif(map) {
     if (!map) return;
     Object.keys(APPS).forEach(function (k) { if (k in map) ssoOff[k] = map[k] === false; });
@@ -164,6 +172,7 @@
 
   function renderLinks(data) {
     applySsoAktif(data && data.sso_aktif);
+    applySsoTampil(data && data.sso_tampil);
     if (!quickEl || !moreWrap) return;
     quickEl.querySelectorAll('[data-extra]').forEach(function (n) { n.remove(); });
     morePanel.innerHTML = '';

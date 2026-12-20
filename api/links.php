@@ -45,4 +45,5 @@ portal_json([
     'menu_label' => $data['menu_label'],
     'apps' => $apps,
     'sso_aktif' => $data['sso_aktif'],
+    'sso_tampil' => $data['sso_tampil'],
 ]);
