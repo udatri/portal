@@ -50,9 +50,45 @@
   }
   try { applyJenis(localStorage.getItem(JENIS_KEY) || 'sekolah', false); } catch (e) { applyJenis('sekolah', false); }
 
+  /* Nama shortcut/aplikasi terpasang mengikuti nama sekolah (mis. "MAN 4 SLEMAN"):
+     manifest dibuat ulang di browser dan menggantikan manifest.webmanifest bawaan. */
+  var manifestBlobUrl = '';
+  function applyManifestName(nama) {
+    var link = document.querySelector('link[rel="manifest"]');
+    if (!link || !window.Blob || !window.URL || !URL.createObjectURL) return;
+    var abs = function (p) { return new URL(p, location.href).href; };
+    var m = {
+      id: abs('./'),
+      name: nama,
+      short_name: nama,
+      description: 'Data Siswa, ManisQu, Perpustakaan, dan Komite dalam sekali masuk.',
+      lang: 'id',
+      start_url: abs('./'),
+      scope: abs('./'),
+      display: 'standalone',
+      background_color: '#faf6f0',
+      theme_color: '#a67c52',
+      icons: [
+        { src: abs('assets/img/icon-192.png'), sizes: '192x192', type: 'image/png', purpose: 'any' },
+        { src: abs('assets/img/logo.png'), sizes: '512x512', type: 'image/png', purpose: 'any' }
+      ]
+    };
+    try {
+      var old = manifestBlobUrl;
+      manifestBlobUrl = URL.createObjectURL(new Blob([JSON.stringify(m)], { type: 'application/manifest+json' }));
+      link.setAttribute('href', manifestBlobUrl);
+      if (old) URL.revokeObjectURL(old);
+    } catch (e) {}
+    var apple = document.querySelector('meta[name="apple-mobile-web-app-title"]');
+    if (apple) apple.setAttribute('content', nama);
+    var t = document.getElementById('install-title');
+    if (t) t.textContent = 'Pasang aplikasi ' + nama;
+  }
+
   function applySekolah(nama, save) {
     nama = String(nama || '').trim();
     if (!nama) return;
+    if (nama !== applySekolah.last) { applySekolah.last = nama; applyManifestName(nama); }
     document.querySelectorAll('[data-sekolah]').forEach(function (el) {
       el.textContent = nama;
       el.setAttribute('data-named', '1');
