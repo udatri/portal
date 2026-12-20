@@ -14,9 +14,12 @@
   var isLocal = host === 'localhost' || host === '127.0.0.1' || host === '::1' || host === '';
   // Hosting: portal/ diletakkan di dalam folder Data Siswa, jadi tiap subdomain sekolah
   // (mis. https://man2.domain.sch.id/portal/) otomatis memakai Data Siswa sekolah itu.
+  // Tanpa hubUrl di config.js, lokasi Data Siswa ditanyakan ke api/hub.php (dideteksi per host).
+  var hubFixed = !!cfg.hubUrl || isLocal;
   var HUB = String(cfg.hubUrl || (isLocal
     ? location.origin + '/datasiswa'
     : location.origin + location.pathname.replace(/\/portal(\/.*)?$/, ''))).replace(/\/+$/, '');
+  var HUB_KEY = 'portal.hubPath';
 
   // null = belum diketahui (mis. diblokir CORS), false = belum login, objek = sudah login
   var session = null;
@@ -99,8 +102,10 @@
   setGreeting('');
 
   /* ---------- Tautan ---------- */
-  $('link-materi').href = hubUrl('materi-publik.html');
-  $('link-alumni').href = hubUrl('alumni-publik.html');
+  function applyHubLinks() {
+    $('link-materi').href = hubUrl('materi-publik.html');
+    $('link-alumni').href = hubUrl('alumni-publik.html');
+  }
 
   /* ---------- Tautan tambahan (diatur di /admin) ---------- */
   var LINKS_KEY = 'portal.links';
@@ -340,16 +345,18 @@
     }
   } catch (e) {}
 
-  fetch(hubUrl('api/sso.php?action=portal_info' + (kodeParam ? '&kode_sekolah=' + encodeURIComponent(kodeParam) : '')),
-    { credentials: 'include', cache: 'no-store' })
-    .then(function (r) { return r.ok ? r.json() : null; })
-    .then(function (j) {
-      if (!j) return;
-      setLogoFromHub(j.logo_portal_url || '');
-      applySapaan(j.sapaan, true);
-      if (!session) { applySekolah(j.sekolah_nama, true); applyJenis(j.jenis_lembaga, true); }
-    })
-    .catch(function () {});
+  function loadPortalInfo() {
+    fetch(hubUrl('api/sso.php?action=portal_info' + (kodeParam ? '&kode_sekolah=' + encodeURIComponent(kodeParam) : '')),
+      { credentials: 'include', cache: 'no-store' })
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (j) {
+        if (!j) return;
+        setLogoFromHub(j.logo_portal_url || '');
+        applySapaan(j.sapaan, true);
+        if (!session) { applySekolah(j.sekolah_nama, true); applyJenis(j.jenis_lembaga, true); }
+      })
+      .catch(function () {});
+  }
 
   /* ---------- Status login dari pusat (Data Siswa) ---------- */
   function resumeIntent() {
@@ -361,8 +368,7 @@
     setTimeout(function () { location.href = goUrl(raw.app); }, 600);
   }
 
-  applyLinks();
-
+  function loadSession() {
   fetch(hubUrl('api/sso.php?action=apps'), { credentials: 'include', cache: 'no-store' })
     .then(function (r) {
       if (r.status === 401) { session = false; return null; }
@@ -389,6 +395,32 @@
       session = null;
       applyLinks();
     });
+  }
+
+  function boot() {
+    applyHubLinks();
+    applyLinks();
+    loadPortalInfo();
+    loadSession();
+  }
+
+  if (hubFixed) {
+    boot();
+  } else {
+    var cachedHub = null;
+    try { cachedHub = localStorage.getItem(HUB_KEY); } catch (e) {}
+    if (cachedHub !== null) { HUB = (location.origin + cachedHub).replace(/\/+$/, ''); boot(); }
+    fetch('api/hub.php', { cache: 'no-store' })
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (j) {
+        if (!j || typeof j.hub !== 'string') { if (cachedHub === null) boot(); return; }
+        var path = j.hub.replace(/\/+$/, '');
+        try { localStorage.setItem(HUB_KEY, path); } catch (e) {}
+        var next = location.origin + path;
+        if (cachedHub === null || next !== HUB) { HUB = next; boot(); }
+      })
+      .catch(function () { if (cachedHub === null) boot(); });
+  }
 
   /* ---------- Latar jaringan titik ---------- */
   var canvas = $('bg-net');
