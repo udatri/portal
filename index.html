@@ -8,10 +8,14 @@
   <title>Portal Satu Login</title>
   <link rel="icon" type="image/png" href="assets/img/icon-192.png">
   <link rel="apple-touch-icon" href="assets/img/icon-192.png">
+  <link rel="manifest" href="manifest.webmanifest">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="MANIS">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="assets/css/portal.css?v=4">
+  <link rel="stylesheet" href="assets/css/portal.css?v=6">
 </head>
 <body>
   <canvas id="bg-net" aria-hidden="true"></canvas>
@@ -110,10 +114,6 @@
     </section>
 
       <nav class="quick" id="quick" aria-label="Tautan publik">
-        <a class="pill" id="link-materi" href="#">
-          <span class="pill__icon"><svg viewBox="0 0 24 24"><polygon points="6 3 20 12 6 21 6 3"/></svg></span>
-          Materi Publik
-        </a>
         <a class="pill" id="link-alumni" href="#">
           <span class="pill__icon"><svg viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg></span>
           Alumni
@@ -153,8 +153,20 @@
 
   <div class="toast" id="toast" role="status" hidden></div>
 
+  <div class="install" id="install" role="dialog" aria-labelledby="install-title" hidden>
+    <img class="install__icon" src="assets/img/icon-192.png" alt="MANIS" width="52" height="52">
+    <div class="install__text">
+      <strong id="install-title">Pasang aplikasi MANIS</strong>
+      <small id="install-desc">Buka portal lebih cepat langsung dari layar utama perangkat Anda.</small>
+    </div>
+    <div class="install__actions">
+      <button type="button" class="install__btn" id="install-yes">Pasang</button>
+      <button type="button" class="install__later" id="install-later">Nanti</button>
+    </div>
+  </div>
+
   <script src="assets/js/config.js?v=3"></script>
   <script src="assets/js/icons.js?v=3"></script>
-  <script src="assets/js/portal.js?v=10"></script>
+  <script src="assets/js/portal.js?v=13"></script>
 </body>
 </html>

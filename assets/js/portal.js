@@ -87,11 +87,25 @@
   var SAPAAN_DEFAULT = 'Assalamu\u2019alaikum';
   var sapaan = SAPAAN_DEFAULT;
   try { sapaan = localStorage.getItem(SAPAAN_KEY) || SAPAAN_DEFAULT; } catch (e) {}
+  /* Nama sapaan: buang gelar (Drs., H., S.Pd, ...) dan nama umum di depan (Muhammad, Ahmad, Siti, ...),
+     ambil nama khas, mis. "Drs. Ahmad Arief Makruf, M.Si" -> "Arief Makruf". */
+  var GELAR_DEPAN = ['dr', 'drs', 'dra', 'drg', 'prof', 'ir', 'h', 'hj', 'haji', 'hajah', 'kh', 'ust', 'ustadz', 'ustadzah', 'ustz', 'kyai', 'nyai', 'bapak', 'ibu', 'pak', 'bu'];
+  var NAMA_UMUM = ['muhammad', 'muhamad', 'mohammad', 'mohamad', 'mochamad', 'mochammad', 'moch', 'moh', 'muh', 'm', 'ahmad', 'achmad', 'akhmad', 'ahmat', 'abdul', 'abdur', 'abd', 'siti', 'sitti', 'nur', 'nurul', 'sri', 'dwi', 'tri', 'eka', 'ni', 'ida'];
+  function namaSapaan(nama) {
+    var tokens = String(nama || '').split(',')[0].trim().split(/\s+/).filter(Boolean);
+    var norm = function (t) { return t.toLowerCase().replace(/[.]/g, ''); };
+    // gelar belakang tanpa koma, mis. "Budi S.Pd.I" / "Budi M.Pd."
+    tokens = tokens.filter(function (t) { return !/^[A-Za-z]+(\.[A-Za-z]+)+\.?$/.test(t); });
+    while (tokens.length > 1 && GELAR_DEPAN.indexOf(norm(tokens[0])) >= 0) tokens.shift();
+    while (tokens.length > 1 && NAMA_UMUM.indexOf(norm(tokens[0])) >= 0) tokens.shift();
+    return tokens.slice(0, 2).join(' ');
+  }
+
   var greetNama = '';
   function setGreeting(nama) {
     greetNama = nama || '';
     var g = greeting(new Date().getHours());
-    $('greet').textContent = greetNama ? sapaan + ', ' + greetNama.split(/\s+/)[0] + ' \u00b7 ' + g : sapaan + ' \u00b7 ' + g;
+    $('greet').textContent = greetNama ? sapaan + ', ' + namaSapaan(greetNama) + ' \u00b7 ' + g : sapaan + ' \u00b7 ' + g;
   }
   function applySapaan(s, save) {
     s = String(s || '').trim() || SAPAAN_DEFAULT;
@@ -103,7 +117,6 @@
 
   /* ---------- Tautan ---------- */
   function applyHubLinks() {
-    $('link-materi').href = hubUrl('materi-publik.html');
     $('link-alumni').href = hubUrl('alumni-publik.html');
   }
 
@@ -238,13 +251,32 @@
     nodes.forEach(function (a) {
       var app = a.getAttribute('data-app');
       if (app === 'login') {
-        a.href = session ? hubUrl('api/sso.php?action=logout_all') : hubUrl('login.html');
+        // return= : setelah keluar dari semua aplikasi, kembali ke halaman portal ini.
+        a.href = session
+          ? hubUrl('api/sso.php?action=logout_all&return=' + encodeURIComponent(location.origin + location.pathname))
+          : hubUrl('login.html');
       } else if (app === 'datasiswa') {
         a.href = session ? hubUrl(session.home || 'index.html') : hubUrl('login.html');
       } else {
         a.href = goUrl(app);
       }
     });
+  }
+
+  /* Avatar: foto pengguna (guru/murid) dari Data Siswa; bila tidak ada atau gagal dimuat, inisial nama. */
+  function setAvatar(nama, foto) {
+    var av = $('user-avatar');
+    av.classList.remove('has-photo');
+    av.textContent = (nama.match(/\b\p{L}/gu) || ['?']).slice(0, 2).join('').toUpperCase();
+    if (!foto) return;
+    var img = new Image();
+    img.alt = '';
+    img.onload = function () {
+      av.textContent = '';
+      av.appendChild(img);
+      av.classList.add('has-photo');
+    };
+    img.src = /^(https?:)?\/\//.test(foto) ? foto : hubUrl(foto);
   }
 
   function renderAuth() {
@@ -259,7 +291,7 @@
       var nama = String(u.nama || '').trim();
       $('user-name').textContent = nama || 'Pengguna';
       $('user-role').textContent = [u.role === 'super_admin' ? 'super admin' : u.role, u.sekolah_nama].filter(Boolean).join(' \u00b7 ');
-      $('user-avatar').textContent = (nama.match(/\b\p{L}/gu) || ['?']).slice(0, 2).join('').toUpperCase();
+      setAvatar(nama, u.foto_url);
       $('user-chip').hidden = false;
       applySekolah(u.sekolah_nama, true);
       $('hero-sub').textContent = 'Anda sudah masuk. Pilih aplikasi yang ingin dibuka.';
@@ -543,5 +575,75 @@
     window.addEventListener('resize', draw);
     window.addEventListener('load', draw);
     if (window.ResizeObserver) new ResizeObserver(draw).observe(orbit);
+  })();
+
+  /* ---------- Notifikasi pasang aplikasi (PWA) ---------- */
+  (function () {
+    var box = $('install');
+    if (!box) return;
+    var SNOOZE_KEY = 'portal.installSnooze';
+    var SNOOZE_MS = 7 * 24 * 3600 * 1000;
+    var deferred = null;
+
+    var standalone = (window.matchMedia && matchMedia('(display-mode: standalone)').matches) ||
+      window.navigator.standalone === true;
+    var ua = navigator.userAgent || '';
+    var isIOS = /iPad|iPhone|iPod/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1);
+
+    if ('serviceWorker' in navigator && (location.protocol === 'https:' || isLocal)) {
+      window.addEventListener('load', function () {
+        navigator.serviceWorker.register('sw.js').catch(function () {});
+      });
+    }
+    if (standalone) return;
+
+    function snoozed() {
+      try { return Date.now() < Number(localStorage.getItem(SNOOZE_KEY) || 0); } catch (e) { return false; }
+    }
+    function snooze() {
+      try { localStorage.setItem(SNOOZE_KEY, String(Date.now() + SNOOZE_MS)); } catch (e) {}
+    }
+    function hide() { box.hidden = true; }
+    function show() {
+      if (snoozed() || !box.hidden) return;
+      setTimeout(function () { if (!snoozed()) box.hidden = false; }, 2500);
+    }
+
+    window.addEventListener('beforeinstallprompt', function (e) {
+      e.preventDefault();
+      deferred = e;
+      show();
+    });
+    window.addEventListener('appinstalled', function () {
+      deferred = null;
+      hide();
+      snooze();
+      toast('Aplikasi MANIS berhasil dipasang.');
+    });
+
+    $('install-later').addEventListener('click', function () { snooze(); hide(); });
+    $('install-yes').addEventListener('click', function () {
+      if (deferred) {
+        var p = deferred;
+        deferred = null;
+        hide();
+        p.prompt();
+        if (p.userChoice) p.userChoice.then(function (c) { if (c.outcome !== 'accepted') snooze(); });
+      } else {
+        $('install-desc').textContent = isIOS
+          ? 'Ketuk tombol Bagikan di Safari, lalu pilih "Tambahkan ke Layar Utama".'
+          : 'Buka menu browser, lalu pilih "Instal aplikasi" atau "Tambahkan ke layar utama".';
+        $('install-yes').hidden = true;
+        $('install-later').textContent = 'Tutup';
+      }
+    });
+
+    // iOS Safari tidak punya beforeinstallprompt: tampilkan petunjuk manual.
+    if (isIOS) {
+      $('install-desc').textContent = 'Ketuk Bagikan di Safari, lalu pilih "Tambahkan ke Layar Utama".';
+      $('install-yes').hidden = true;
+      $('install-later').textContent = 'Tutup';
+      show();
+    }
   })();
 })();
