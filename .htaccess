@@ -4,3 +4,8 @@
     Header set Cache-Control "no-cache"
   </FilesMatch>
 </IfModule>
+
+# Folder Git & file tersembunyi tidak boleh dapat dibuka lewat browser (aman bila folder ini hasil git clone).
+<IfModule mod_alias.c>
+  RedirectMatch 404 /\.git
+</IfModule>
