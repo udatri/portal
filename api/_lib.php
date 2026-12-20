@@ -60,8 +60,9 @@ function portal_clean_address(mixed $v, string $label): string
     if ($v === '') {
         return '';
     }
-    if (preg_match('#^https?://#i', $v)) {
-        $p = parse_url($v);
+    if (preg_match('#^(https?|\{scheme\})://#i', $v)) {
+        // {scheme}/{host} = host sekolah yang sedang dipakai (diganti oleh Data Siswa)
+        $p = parse_url(str_replace(['{scheme}', '{host}'], ['https', 'sekolah.example'], $v));
         if (!$p || empty($p['host']) || strlen($v) > 300 || preg_match('/\s/', $v)) {
             portal_json(['error' => "Alamat \"$label\" tidak valid."], 422);
         }
