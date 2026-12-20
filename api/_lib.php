@@ -83,8 +83,8 @@ function portal_clean_sso_url(mixed $map): array
     $map = is_array($map) ? $map : [];
     $out = [];
     foreach (PORTAL_SSO_APPS as $key => $info) {
-        // Data Siswa = pusat login; lokasinya dideteksi otomatis (api/hub.php), tidak diisi manual.
-        $out[$key] = !empty($info['utama']) ? '' : portal_clean_address($map[$key] ?? '', $info['label']);
+        // Data Siswa (utama): kosong = lokasi dideteksi otomatis (api/hub.php).
+        $out[$key] = portal_clean_address($map[$key] ?? '', $info['label']);
     }
 
     return $out;

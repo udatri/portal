@@ -416,8 +416,23 @@
     loadSession();
   }
 
+  /* Alamat Data Siswa yang diisi manual di Admin Portal (link atau folder) menggantikan deteksi otomatis. */
+  function hubOverride(j) {
+    if (!j || !j.override) return null;
+    if (typeof j.hub_url === 'string' && /^https?:\/\//i.test(j.hub_url)) return j.hub_url.replace(/\/+$/, '');
+    if (typeof j.hub === 'string' && j.hub.charAt(0) === '/') return (location.origin + j.hub).replace(/\/+$/, '');
+    return null;
+  }
+
   if (hubFixed) {
     boot();
+    fetch('api/hub.php', { cache: 'no-store' })
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (j) {
+        var o = hubOverride(j);
+        if (o && o !== HUB) { HUB = o; boot(); }
+      })
+      .catch(function () {});
   } else {
     var cachedHub = null;
     try { cachedHub = localStorage.getItem(HUB_KEY); } catch (e) {}
@@ -426,9 +441,10 @@
       .then(function (r) { return r.ok ? r.json() : null; })
       .then(function (j) {
         if (!j || typeof j.hub !== 'string') { if (cachedHub === null) boot(); return; }
-        var path = j.hub.replace(/\/+$/, '');
-        try { localStorage.setItem(HUB_KEY, path); } catch (e) {}
-        var next = location.origin + path;
+        var o = hubOverride(j);
+        var next = o || (location.origin + j.hub.replace(/\/+$/, ''));
+        // Cache hanya lokasi hasil deteksi (path); alamat manual selalu diambil ulang dari server.
+        try { if (!o) localStorage.setItem(HUB_KEY, j.hub.replace(/\/+$/, '')); else localStorage.removeItem(HUB_KEY); } catch (e) {}
         if (cachedHub === null || next !== HUB) { HUB = next; boot(); }
       })
       .catch(function () { if (cachedHub === null) boot(); });

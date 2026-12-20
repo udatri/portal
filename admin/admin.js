@@ -186,19 +186,22 @@
         badge.className = 'sso-badge';
         badge.textContent = 'Utama';
         r.text.querySelector('.app__name').appendChild(badge);
-        var note = document.createElement('small');
-        note.textContent = 'Pusat login semua aplikasi. Alamatnya dideteksi otomatis dari host ini.';
-        r.text.appendChild(note);
-      } else if (shown) {
+      }
+      if (shown) {
         var inp = document.createElement('input');
         inp.type = 'text';
         inp.maxLength = 300;
         inp.value = state.ssoUrl[key] || '';
         inp.disabled = locked;
-        inp.placeholder = 'Alamat: link atau folder (kosong = bawaan)';
+        inp.placeholder = utama ? 'Alamat: link atau folder (kosong = deteksi otomatis)' : 'Alamat: link atau folder (kosong = bawaan)';
         inp.setAttribute('aria-label', 'Alamat ' + (info.label || key));
         inp.addEventListener('input', function () { state.ssoUrl[key] = inp.value.trim(); ssoDirty(); });
         r.text.appendChild(inp);
+        if (utama) {
+          var note = document.createElement('small');
+          note.textContent = 'Pusat login semua aplikasi. Kosongkan agar dideteksi otomatis dari host ini; isi bila Data Siswa ada di alamat lain.';
+          r.text.appendChild(note);
+        }
       }
       if (!shown) {
         r.row.classList.add('is-off');
