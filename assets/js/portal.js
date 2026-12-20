@@ -595,9 +595,7 @@
     var isIOS = /iPad|iPhone|iPod/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1);
 
     if ('serviceWorker' in navigator && (location.protocol === 'https:' || isLocal)) {
-      window.addEventListener('load', function () {
-        navigator.serviceWorker.register('sw.js').catch(function () {});
-      });
+      navigator.serviceWorker.register('sw.js').catch(function () {});
     }
     if (standalone) return;
 
@@ -625,11 +623,10 @@
     window.addEventListener('beforeinstallprompt', function (e) {
       e.preventDefault();
       deferred = e;
-      if (!box.hidden) { // banner petunjuk manual sudah tampil: kembalikan ke tombol Pasang
-        $('install-desc').textContent = 'Buka portal lebih cepat langsung dari layar utama perangkat Anda.';
-        $('install-yes').hidden = false;
-        $('install-later').textContent = 'Nanti';
-      }
+      $('install-desc').textContent = 'Buka portal lebih cepat langsung dari layar utama perangkat Anda.';
+      $('install-yes').hidden = false;
+      $('install-later').textContent = 'Nanti';
+      show();
     });
     window.addEventListener('appinstalled', function () {
       deferred = null;
@@ -654,6 +651,6 @@
       if (snoozed()) return;
       if (!deferred) manualMode();
       show();
-    }, isIOS ? 2500 : 4000);
+    }, 1500);
   })();
 })();
