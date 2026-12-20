@@ -1,0 +1,6 @@
+# Halaman HTML selalu dicek ulang ke server agar pembaruan (?v= pada JS/CSS) langsung terpakai.
+<IfModule mod_headers.c>
+  <FilesMatch "\.html$">
+    Header set Cache-Control "no-cache"
+  </FilesMatch>
+</IfModule>

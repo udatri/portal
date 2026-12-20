@@ -23,6 +23,23 @@ foreach ($data['apps'] as $a) {
     ];
 }
 
+// Aplikasi single login tambahan yang aktif: dibuka lewat tiket login (api/sso.php?action=go&app=x-<id>).
+foreach ($data['sso_custom'] as $c) {
+    if (empty($c['aktif']) || empty($c['id'])) {
+        continue;
+    }
+    $apps[] = [
+        'id' => (string) $c['id'],
+        'nama' => (string) ($c['nama'] ?? ''),
+        'url' => '',
+        'sso' => 'x-' . $c['id'],
+        'deskripsi' => (string) ($c['deskripsi'] ?? ''),
+        'ikon' => (string) ($c['ikon'] ?? 'link'),
+        'tampil' => ($c['tampil'] ?? 'menu') === 'utama' ? 'utama' : 'menu',
+        'tab_baru' => !empty($c['tab_baru']),
+    ];
+}
+
 header('Access-Control-Allow-Origin: *');
 portal_json([
     'menu_label' => $data['menu_label'],

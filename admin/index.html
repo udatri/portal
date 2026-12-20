@@ -10,7 +10,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="admin.css?v=3">
+  <link rel="stylesheet" href="admin.css?v=4">
 </head>
 <body>
   <!-- ===== Login ===== -->
@@ -75,14 +75,15 @@
           <div class="card__head">
             <div>
               <h2>Aplikasi Single Login</h2>
-              <p class="muted">Centang aplikasi yang dilanggan sekolah/madrasah ini. Lingkaran aplikasi di halaman depan tetap tampil; aplikasi yang tidak dicentang tidak dapat dibuka lewat single login dan pengguna mendapat pemberitahuan.</p>
+              <p class="muted">Centang aplikasi yang dilanggan sekolah/madrasah ini. Lingkaran aplikasi di halaman depan tetap tampil; aplikasi yang tidak dicentang tidak dapat dibuka lewat single login dan pengguna mendapat pemberitahuan. Alamat boleh berupa <b>link</b> (https://…) atau <b>folder</b> (mis. <code>/mansageka</code>); kosong = alamat bawaan.</p>
             </div>
+            <button class="btn btn--primary" type="button" id="btn-add-sso">+ Tambah</button>
           </div>
           <div class="sso-list" id="sso-list"></div>
           <div class="card__foot">
             <p class="form-msg" id="sso-msg" role="status" hidden></p>
             <p class="muted small" id="sso-locked" hidden>Hanya Superadmin yang dapat mengubah langganan aplikasi.</p>
-            <button class="btn btn--primary" type="button" id="btn-save-sso" disabled>Simpan Langganan</button>
+            <button class="btn btn--primary" type="button" id="btn-save-sso" disabled>Simpan Pengaturan</button>
           </div>
         </div>
 
@@ -213,6 +214,54 @@
     </form>
   </dialog>
 
+  <dialog class="dlg" id="sso-dialog">
+    <form method="dialog" class="dlg__form" id="sso-form" autocomplete="off">
+      <h2 id="sso-dlg-title">Tambah Aplikasi Single Login</h2>
+      <p class="muted">Aplikasi harus punya penerima SSO seperti ManisQu (memakai <code>sso-core.php</code>) dan kunci dari Data Siswa.</p>
+      <label class="field">
+        <span>Nama aplikasi</span>
+        <input type="text" id="s-nama" maxlength="60" required placeholder="mis. Absensi Guru">
+      </label>
+      <label class="field">
+        <span>Alamat <em>(link atau folder)</em></span>
+        <input type="text" id="s-url" maxlength="300" required placeholder="https://absen.domain.com atau /absensi">
+      </label>
+      <label class="field">
+        <span>Deskripsi singkat <em>(opsional)</em></span>
+        <input type="text" id="s-desc" maxlength="80" placeholder="mis. Presensi harian guru">
+      </label>
+      <div class="row2">
+        <label class="field">
+          <span>Ikon</span>
+          <select id="s-ikon"></select>
+        </label>
+        <label class="field">
+          <span>Tampilan</span>
+          <select id="s-tampil">
+            <option value="utama">Di halaman utama</option>
+            <option value="menu">Lewat menu</option>
+          </select>
+        </label>
+      </div>
+      <div class="row2">
+        <label class="field">
+          <span>Alamat penerima login</span>
+          <input type="text" id="s-receive" maxlength="100" placeholder="/sso.php">
+        </label>
+        <label class="field">
+          <span>Alamat keluar <em>(opsional)</em></span>
+          <input type="text" id="s-logout" maxlength="100" placeholder="/sso-logout.php">
+        </label>
+      </div>
+      <label class="check"><input type="checkbox" id="s-tab"> Buka di tab baru</label>
+      <p class="form-msg" id="sso-dlg-msg" role="alert" hidden></p>
+      <div class="dlg__actions">
+        <button class="btn btn--ghost" type="button" id="sso-dlg-cancel">Batal</button>
+        <button class="btn btn--primary" type="submit">Simpan</button>
+      </div>
+    </form>
+  </dialog>
+
   <dialog class="dlg" id="reset-dialog">
     <form method="dialog" class="dlg__form" id="reset-form" autocomplete="off">
       <h2>Atur Ulang Kata Sandi</h2>
@@ -229,6 +278,6 @@
   <div class="toast" id="toast" role="status" hidden></div>
 
   <script src="../assets/js/icons.js"></script>
-  <script src="admin.js?v=3"></script>
+  <script src="admin.js?v=4"></script>
 </body>
 </html>

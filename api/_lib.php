@@ -43,7 +43,113 @@ function portal_defaults(): array
         'menu_label' => 'Aplikasi Lain',
         'apps' => [],
         'sso_aktif' => array_fill_keys(array_keys(PORTAL_SSO_APPS), true),
+        'sso_url' => array_fill_keys(array_keys(PORTAL_SSO_APPS), ''),
+        'sso_custom' => [],
     ];
+}
+
+const PORTAL_MAX_SSO_CUSTOM = 20;
+
+/**
+ * Alamat aplikasi: link http(s):// lengkap, atau nama folder (mis. "mansageka" / "/mansageka").
+ * Folder dibaca relatif terhadap alamat dasar aplikasi (sso.base_url di Data Siswa, atau host ini).
+ */
+function portal_clean_address(mixed $v, string $label): string
+{
+    $v = trim((string) $v);
+    if ($v === '') {
+        return '';
+    }
+    if (preg_match('#^https?://#i', $v)) {
+        $p = parse_url($v);
+        if (!$p || empty($p['host']) || strlen($v) > 300 || preg_match('/\s/', $v)) {
+            portal_json(['error' => "Alamat \"$label\" tidak valid."], 422);
+        }
+
+        return rtrim($v, '/');
+    }
+    if (!preg_match('#^/?[A-Za-z0-9._-]+(/[A-Za-z0-9._-]+)*/?$#', $v) || str_contains($v, '..') || strlen($v) > 120) {
+        portal_json(['error' => "Alamat \"$label\" harus berupa link (https://…) atau nama folder (mis. /mansageka)."], 422);
+    }
+
+    return '/' . trim($v, '/');
+}
+
+function portal_clean_sso_url(mixed $map): array
+{
+    $map = is_array($map) ? $map : [];
+    $out = [];
+    foreach (PORTAL_SSO_APPS as $key => $info) {
+        $out[$key] = portal_clean_address($map[$key] ?? '', $info['label']);
+    }
+
+    return $out;
+}
+
+function portal_clean_path(mixed $v, string $default): string
+{
+    $v = trim((string) $v);
+    if ($v === '') {
+        return $default;
+    }
+    if (!preg_match('#^/[A-Za-z0-9._/-]{0,100}$#', $v) || str_contains($v, '..')) {
+        portal_json(['error' => 'Alamat penerima/keluar harus diawali / (mis. /sso.php).'], 422);
+    }
+
+    return $v;
+}
+
+/** Aplikasi single login tambahan (butuh penerima SSO + kunci dari Data Siswa). */
+function portal_clean_sso_custom(mixed $list): array
+{
+    if (!is_array($list)) {
+        return [];
+    }
+    if (count($list) > PORTAL_MAX_SSO_CUSTOM) {
+        portal_json(['error' => 'Maksimal ' . PORTAL_MAX_SSO_CUSTOM . ' aplikasi single login tambahan.'], 422);
+    }
+    $out = [];
+    $seen = [];
+    foreach ($list as $i => $a) {
+        if (!is_array($a)) {
+            continue;
+        }
+        $n = $i + 1;
+        $nama = trim(preg_replace('/\s+/u', ' ', (string) ($a['nama'] ?? '')) ?? '');
+        $desc = trim(preg_replace('/\s+/u', ' ', (string) ($a['deskripsi'] ?? '')) ?? '');
+        if ($nama === '' || mb_strlen($nama) > 60) {
+            portal_json(['error' => "Nama aplikasi single login #$n wajib diisi (maks. 60 karakter)."], 422);
+        }
+        if (mb_strlen($desc) > 80) {
+            portal_json(['error' => "Deskripsi \"$nama\" maksimal 80 karakter."], 422);
+        }
+        $url = portal_clean_address($a['url'] ?? '', $nama);
+        if ($url === '') {
+            portal_json(['error' => "Alamat \"$nama\" wajib diisi."], 422);
+        }
+        $id = preg_replace('/[^a-f0-9]/', '', strtolower((string) ($a['id'] ?? '')));
+        if ($id === '' || strlen($id) > 16 || isset($seen[$id])) {
+            $id = bin2hex(random_bytes(4));
+        }
+        $seen[$id] = true;
+        $ikon = (string) ($a['ikon'] ?? 'link');
+        $tampil = (string) ($a['tampil'] ?? 'menu');
+        $logout = trim((string) ($a['logout'] ?? ''));
+        $out[] = [
+            'id' => $id,
+            'nama' => $nama,
+            'deskripsi' => $desc,
+            'url' => $url,
+            'receive' => portal_clean_path($a['receive'] ?? '', '/sso.php'),
+            'logout' => $logout === '' ? '' : portal_clean_path($logout, ''),
+            'ikon' => in_array($ikon, PORTAL_ICONS, true) ? $ikon : 'link',
+            'tampil' => $tampil === 'utama' ? 'utama' : 'menu',
+            'aktif' => !array_key_exists('aktif', $a) || (bool) $a['aktif'],
+            'tab_baru' => !empty($a['tab_baru']),
+        ];
+    }
+
+    return $out;
 }
 
 /** @return array<string,bool> semua aplikasi SSO, bawaan aktif */
@@ -139,6 +245,8 @@ function portal_load(): array
     $out['menu_label'] = trim((string) ($site['menu_label'] ?? '')) ?: $def['menu_label'];
     $out['apps'] = array_values(array_filter((array) ($site['apps'] ?? []), 'is_array'));
     $out['sso_aktif'] = portal_clean_sso_aktif($site['sso_aktif'] ?? null);
+    $out['sso_url'] = array_map(static fn ($v) => is_string($v) ? $v : '', array_merge($def['sso_url'], array_intersect_key((array) ($site['sso_url'] ?? []), $def['sso_url'])));
+    $out['sso_custom'] = array_values(array_filter((array) ($site['sso_custom'] ?? []), 'is_array'));
 
     return $out;
 }
@@ -159,6 +267,8 @@ function portal_save(array $data): void
         'menu_label' => $data['menu_label'],
         'apps' => $data['apps'],
         'sso_aktif' => portal_clean_sso_aktif($data['sso_aktif'] ?? null),
+        'sso_url' => $data['sso_url'] ?? portal_defaults()['sso_url'],
+        'sso_custom' => $data['sso_custom'] ?? [],
     ]);
 }
 

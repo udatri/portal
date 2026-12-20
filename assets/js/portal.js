@@ -129,7 +129,7 @@
   function extraLink(a, cls) {
     var el = document.createElement('a');
     el.className = cls;
-    el.href = safeUrl(a.url) || '#';
+    el.href = a.sso ? goUrl(String(a.sso)) : (safeUrl(a.url) || '#');
     if (a.tab_baru !== false) { el.target = '_blank'; el.rel = 'noopener noreferrer'; }
     var ic = document.createElement('span');
     ic.className = 'pill__icon';
@@ -152,6 +152,7 @@
   }
   /* Aplikasi single login yang tidak dilanggan sekolah ini (Admin Portal > Aplikasi Single Login).
      Lingkarannya tetap tampil; saat diklik hanya muncul pemberitahuan. */
+  var lastLinks = null;
   var ssoOff = {};
   function applySsoAktif(map) {
     if (!map) return;
@@ -167,7 +168,8 @@
     quickEl.querySelectorAll('[data-extra]').forEach(function (n) { n.remove(); });
     morePanel.innerHTML = '';
     closeMore();
-    var apps = ((data && data.apps) || []).filter(function (a) { return a && a.nama && safeUrl(a.url); });
+    lastLinks = data;
+    var apps = ((data && data.apps) || []).filter(function (a) { return a && a.nama && (a.sso || safeUrl(a.url)); });
     var mainList = [];
     var menuList = [];
     apps.forEach(function (a) {
@@ -400,6 +402,7 @@
   function boot() {
     applyHubLinks();
     applyLinks();
+    if (lastLinks && typeof renderLinks === 'function') renderLinks(lastLinks); // tautan SSO butuh alamat hub
     loadPortalInfo();
     loadSession();
   }
