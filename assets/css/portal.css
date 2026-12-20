@@ -494,10 +494,11 @@ body {
 /* ---------- Notifikasi pasang aplikasi ---------- */
 .install {
   position: fixed;
-  left: 50%;
+  left: 0;
+  right: 0;
+  margin: 0 auto;
   bottom: max(16px, env(safe-area-inset-bottom));
   z-index: 24;
-  transform: translateX(-50%);
   width: min(94vw, 520px);
   display: flex;
   align-items: center;

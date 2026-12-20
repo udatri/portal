@@ -585,6 +585,7 @@
     var box = $('install');
     if (!box) return;
     var SNOOZE_KEY = 'portal.installSnooze';
+    var DONE_KEY = 'portal.installed';
     var SNOOZE_MS = 7 * 24 * 3600 * 1000;
     var deferred = null;
 
@@ -601,52 +602,58 @@
     if (standalone) return;
 
     function snoozed() {
-      try { return Date.now() < Number(localStorage.getItem(SNOOZE_KEY) || 0); } catch (e) { return false; }
+      try {
+        return !!localStorage.getItem(DONE_KEY) || Date.now() < Number(localStorage.getItem(SNOOZE_KEY) || 0);
+      } catch (e) { return false; }
     }
     function snooze() {
       try { localStorage.setItem(SNOOZE_KEY, String(Date.now() + SNOOZE_MS)); } catch (e) {}
     }
     function hide() { box.hidden = true; }
+    function manualMode() {
+      $('install-desc').textContent = isIOS
+        ? 'Ketuk tombol Bagikan di Safari, lalu pilih "Tambahkan ke Layar Utama".'
+        : 'Klik ikon Instal di bilah alamat, atau menu \u22ee lalu "Instal aplikasi" / "Tambahkan ke layar utama".';
+      $('install-yes').hidden = true;
+      $('install-later').textContent = 'Tutup';
+    }
     function show() {
       if (snoozed() || !box.hidden) return;
-      setTimeout(function () { if (!snoozed()) box.hidden = false; }, 2500);
+      box.hidden = false;
     }
 
     window.addEventListener('beforeinstallprompt', function (e) {
       e.preventDefault();
       deferred = e;
-      show();
+      if (!box.hidden) { // banner petunjuk manual sudah tampil: kembalikan ke tombol Pasang
+        $('install-desc').textContent = 'Buka portal lebih cepat langsung dari layar utama perangkat Anda.';
+        $('install-yes').hidden = false;
+        $('install-later').textContent = 'Nanti';
+      }
     });
     window.addEventListener('appinstalled', function () {
       deferred = null;
       hide();
-      snooze();
+      try { localStorage.setItem(DONE_KEY, '1'); } catch (e) {}
       toast('Aplikasi MANIS berhasil dipasang.');
     });
 
     $('install-later').addEventListener('click', function () { snooze(); hide(); });
     $('install-yes').addEventListener('click', function () {
-      if (deferred) {
-        var p = deferred;
-        deferred = null;
-        hide();
-        p.prompt();
-        if (p.userChoice) p.userChoice.then(function (c) { if (c.outcome !== 'accepted') snooze(); });
-      } else {
-        $('install-desc').textContent = isIOS
-          ? 'Ketuk tombol Bagikan di Safari, lalu pilih "Tambahkan ke Layar Utama".'
-          : 'Buka menu browser, lalu pilih "Instal aplikasi" atau "Tambahkan ke layar utama".';
-        $('install-yes').hidden = true;
-        $('install-later').textContent = 'Tutup';
-      }
+      if (!deferred) { manualMode(); return; }
+      var p = deferred;
+      deferred = null;
+      hide();
+      p.prompt();
+      if (p.userChoice) p.userChoice.then(function (c) { if (c.outcome !== 'accepted') snooze(); });
     });
 
-    // iOS Safari tidak punya beforeinstallprompt: tampilkan petunjuk manual.
-    if (isIOS) {
-      $('install-desc').textContent = 'Ketuk Bagikan di Safari, lalu pilih "Tambahkan ke Layar Utama".';
-      $('install-yes').hidden = true;
-      $('install-later').textContent = 'Tutup';
+    // Tampilkan banner setelah jeda singkat. Bila browser tidak mengirim beforeinstallprompt
+    // (iOS, sudah pernah ditolak, dsb.), banner menampilkan petunjuk pemasangan manual.
+    setTimeout(function () {
+      if (snoozed()) return;
+      if (!deferred) manualMode();
       show();
-    }
+    }, isIOS ? 2500 : 4000);
   })();
 })();

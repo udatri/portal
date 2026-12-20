@@ -5,6 +5,16 @@
   </FilesMatch>
 </IfModule>
 
+# Manifest PWA & service worker (pemasangan aplikasi portal).
+<IfModule mod_mime.c>
+  AddType application/manifest+json .webmanifest
+</IfModule>
+<IfModule mod_headers.c>
+  <FilesMatch "^(sw\.js|manifest\.webmanifest)$">
+    Header set Cache-Control "no-cache"
+  </FilesMatch>
+</IfModule>
+
 # Folder Git & file tersembunyi tidak boleh dapat dibuka lewat browser (aman bila folder ini hasil git clone).
 <IfModule mod_alias.c>
   RedirectMatch 404 /\.git

@@ -1,0 +1,16 @@
+{
+  "id": "manis-portal",
+  "name": "MANIS Portal Satu Login",
+  "short_name": "MANIS",
+  "description": "Data Siswa, ManisQu, Perpustakaan, dan Komite dalam sekali masuk.",
+  "lang": "id",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#faf6f0",
+  "theme_color": "#a67c52",
+  "icons": [
+    { "src": "assets/img/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "assets/img/logo.png", "sizes": "512x512", "type": "image/png", "purpose": "any" }
+  ]
+}
