@@ -37,7 +37,7 @@ if (!$isPost && !in_array($action, ['settings', 'admins'], true)) {
 if ($action === 'login') {
     portal_require_csrf();
     if (portal_attempts_blocked()) {
-        portal_json(['error' => 'Terlalu banyak percobaan gagal. Coba lagi dalam 10 menit.'], 429);
+        portal_json(['error' => 'Terlalu banyak percobaan gagal. Coba lagi dalam 2 menit.'], 429);
     }
     $in = body();
     $user = trim((string) ($in['username'] ?? ''));

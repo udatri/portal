@@ -463,7 +463,9 @@ function portal_client_ip(): string
     return (string) ($_SERVER['REMOTE_ADDR'] ?? '0.0.0.0');
 }
 
-/** Pembatasan percobaan login: 5 gagal / 10 menit per IP. */
+/** Pembatasan percobaan login: 5 gagal berturut-turut, lalu tunggu maksimal 2 menit per IP. */
+const PORTAL_LOGIN_LOCK_SECONDS = 120;
+
 function portal_attempts_state(): array
 {
     $all = [];
@@ -475,7 +477,7 @@ function portal_attempts_state(): array
     }
     $now = time();
     foreach ($all as $k => $v) {
-        if (!is_array($v) || ($v['t'] ?? 0) < $now - 600) {
+        if (!is_array($v) || ($v['t'] ?? 0) < $now - PORTAL_LOGIN_LOCK_SECONDS) {
             unset($all[$k]);
         }
     }
