@@ -21,6 +21,17 @@
     return fetch(API + '?action=' + action, init).then(function (r) {
       return r.json().catch(function () { return {}; }).then(function (j) {
         if (!r.ok) {
+          // Token CSRF usang (mis. tab lain login/memuat ulang sesi yang sama): ambil token baru, ulangi sekali.
+          if (r.status === 403 && !opts._retry && /Token keamanan/i.test(j.error || '')) {
+            return api('me').then(function (m) {
+              csrf = m.csrf || csrf;
+              if (!m.logged_in) { showLogin(); throw new Error('Sesi berakhir. Silakan masuk lagi.'); }
+              var again = {};
+              for (var k in opts) again[k] = opts[k];
+              again._retry = true;
+              return api(action, again);
+            });
+          }
           if (r.status === 401 && action !== 'login') { showLogin(); }
           var e = new Error(j.error || 'Terjadi kesalahan (' + r.status + ').');
           e.status = r.status;
@@ -563,11 +574,18 @@
   /* ---------- Update aplikasi (Superadmin) ---------- */
   var UPDATE_API = '../api/update.php';
 
-  function updCall(action, post) {
+  function updCall(action, post, retried) {
     var init = { method: post ? 'POST' : 'GET', credentials: 'same-origin', headers: { 'X-CSRF-Token': csrf } };
     if (post) { init.headers['Content-Type'] = 'application/json'; init.body = '{}'; }
     return fetch(UPDATE_API + '?action=' + action, init).then(function (r) {
       return r.json().catch(function () { return {}; }).then(function (j) {
+        if (r.status === 403 && post && !retried && /Token keamanan/i.test(j.error || '')) {
+          return api('me').then(function (m) {
+            csrf = m.csrf || csrf;
+            if (!m.logged_in) { showLogin(); return j; }
+            return updCall(action, post, true);
+          });
+        }
         if (r.status === 401) showLogin();
         j._ok = r.ok;
         j._status = r.status;
