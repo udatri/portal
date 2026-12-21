@@ -652,6 +652,11 @@
     }
     if (standalone) return;
 
+    // ?pasang : tampilkan lagi notifikasi yang pernah ditutup (Nanti/Tutup).
+    if (/[?&]pasang\b/.test(location.search)) {
+      try { localStorage.removeItem(SNOOZE_KEY); localStorage.removeItem(DONE_KEY); } catch (e) {}
+    }
+
     function snoozed() {
       try {
         return !!localStorage.getItem(DONE_KEY) || Date.now() < Number(localStorage.getItem(SNOOZE_KEY) || 0);
