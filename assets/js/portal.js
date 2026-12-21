@@ -53,7 +53,22 @@
   /* Nama shortcut/aplikasi terpasang mengikuti nama sekolah (mis. "MAN 4 SLEMAN"):
      manifest dibuat ulang di browser dan menggantikan manifest.webmanifest bawaan. */
   var manifestBlobUrl = '';
-  function applyManifestName(nama) {
+  var PENDEK_KEY = 'portal.namaPendek';
+  var namaPendek = '';
+  try { namaPendek = localStorage.getItem(PENDEK_KEY) || ''; } catch (e) {}
+  var namaLengkap = '';
+  /* Nama pendek (maks. 12 karakter) dari Data Siswa > Pengaturan; kosong = nama sekolah. */
+  function applyNamaPendek(p) {
+    if (typeof p !== 'string') return;
+    p = p.trim().slice(0, 12);
+    if (p === namaPendek) return;
+    namaPendek = p;
+    try { if (p) localStorage.setItem(PENDEK_KEY, p); else localStorage.removeItem(PENDEK_KEY); } catch (e) {}
+    if (namaLengkap) applyManifestName(namaLengkap);
+  }
+  function applyManifestName(namaSekolah) {
+    namaLengkap = namaSekolah;
+    var nama = namaPendek || namaSekolah;
     var link = document.querySelector('link[rel="manifest"]');
     if (!link || !window.Blob || !window.URL || !URL.createObjectURL) return;
     var abs = function (p) { return new URL(p, location.href).href; };
@@ -436,6 +451,7 @@
         setLogoFromHub(j.logo_portal_url || '');
         applySapaan(j.sapaan, true);
         if (!session) { applySekolah(j.sekolah_nama, true); applyJenis(j.jenis_lembaga, true); }
+        if ('nama_pendek' in j) applyNamaPendek(j.nama_pendek || '');
       })
       .catch(function () {});
   }
@@ -462,6 +478,7 @@
         session = { user: res.j.user || {}, home: res.j.home || 'index.html' };
         applySsoAktif(res.j.aktif);
         if ('logo_portal_url' in res.j) setLogoFromHub(res.j.logo_portal_url || '');
+        if ('nama_pendek' in res.j) applyNamaPendek(res.j.nama_pendek || '');
         if (res.j.jenis_lembaga) applyJenis(res.j.jenis_lembaga, true);
         if ('sapaan' in res.j) applySapaan(res.j.sapaan, true);
         renderAuth();
