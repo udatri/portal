@@ -13,17 +13,17 @@ if ($nama === '') {
     $nama = 'MANIS';
 }
 
-$https = !empty($_SERVER['HTTPS']) && strtolower((string) $_SERVER['HTTPS']) !== 'off';
-$host = strtolower((string) preg_replace('/[^A-Za-z0-9.:\[\]-]/', '', (string) ($_SERVER['HTTP_HOST'] ?? 'localhost')));
-$base = rtrim(str_replace('\\', '/', dirname(dirname((string) ($_SERVER['SCRIPT_NAME'] ?? '/api/manifest.php')))), '/') . '/';
-$root = ($https ? 'https' : 'http') . '://' . $host . $base;
+// URL relatif terhadap alamat manifest ini (api/manifest.php) -> '../' = akar portal.
+// Tidak bergantung deteksi http/https (di balik proxy/CDN $_SERVER['HTTPS'] sering kosong,
+// sehingga manifest berisi http:// dan Chrome HP menolak memasang aplikasi).
+$root = '../';
 
 header('Content-Type: application/manifest+json; charset=utf-8');
 header('Cache-Control: no-cache');
 header('Access-Control-Allow-Origin: *');
 
 echo json_encode([
-    'id' => $root . '?manis-portal',
+    'id' => '../?manis-portal',
     'name' => $nama,
     'short_name' => $nama,
     'description' => 'Data Siswa, ManisQu, Perpustakaan, dan Komite dalam sekali masuk.',

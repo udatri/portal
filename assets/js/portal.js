@@ -658,6 +658,8 @@
     window.addEventListener('beforeinstallprompt', function (e) {
       e.preventDefault();
       deferred = e;
+      // Browser menawarkan pasang = aplikasi belum (lagi) terpasang, mis. sudah dihapus dari HP.
+      try { localStorage.removeItem(DONE_KEY); } catch (e2) {}
       $('install-desc').textContent = 'Buka portal lebih cepat langsung dari layar utama perangkat Anda.';
       $('install-yes').hidden = false;
       $('install-later').textContent = 'Nanti';
